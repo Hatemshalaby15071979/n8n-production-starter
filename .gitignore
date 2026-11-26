@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+backups/
+*.tar.gz
+*.sha256
+data/
+logs/
+.DS_Store
