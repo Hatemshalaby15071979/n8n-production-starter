@@ -1,0 +1,39 @@
+{
+  "name": "02 — Weekly backup reminder",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": { "rule": { "interval": [ { "field": "cronExpression", "expression": "0 9 * * 0" } ] } },
+      "id": "c2b2e1d3-0001-4b01-9f01-000000000001",
+      "name": "Sundays at 09:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [ 240, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reminders are deliberately dumb: this node cannot take a backup itself,\n// so it must not pretend that a backup happened.\nconst now = new Date();\nconst daysSinceBackup = Number($env.BACKUP_LAST_DAYS_AGO ?? -1);\nconst overdue = daysSinceBackup < 0 || daysSinceBackup > 7;\nreturn [{ json: {\n  checked_at: now.toISOString(),\n  days_since_backup: daysSinceBackup,\n  action: overdue ? 'run: make backup && make verify-backup FILE=$(ls -t backups/*.tar.gz | head -1)' : 'nothing to do',\n  note: overdue ? 'No verified backup in the last seven days.' : 'A backup was taken in the last seven days; verify it was copied off this machine.'\n} }];"
+      },
+      "id": "c2b2e1d3-0002-4b02-9f02-000000000002",
+      "name": "Decide whether to nag",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [ 460, 300 ]
+    },
+    {
+      "parameters": {},
+      "id": "c2b2e1d3-0003-4b03-9f03-000000000003",
+      "name": "Deliver (replace with email or chat node)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [ 680, 300 ]
+    }
+  ],
+  "connections": {
+    "Sundays at 09:00": { "main": [ [ { "node": "Decide whether to nag", "type": "main", "index": 0 } ] ] },
+    "Decide whether to nag": { "main": [ [ { "node": "Deliver (replace with email or chat node)", "type": "main", "index": 0 } ] ] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "meta": { "instanceId": "starter-template" },
+  "tags": [ { "name": "ops" } ]
+}
