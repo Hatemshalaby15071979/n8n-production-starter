@@ -1,0 +1,119 @@
+<div align="center">
+
+# n8n Production Starter
+
+[![ci](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/ci.yml)
+![licence](https://img.shields.io/badge/licence-MIT-blue)
+![runs on](https://img.shields.io/badge/runs%20on-one%20machine-informational)
+![images](https://img.shields.io/badge/images-tag%20pinned%2C%20not%20digest%20pinned-yellow)
+
+*An independent project by Hatem Shalaby, an independent developer.*
+
+</div>
+
+A hardened way to run **n8n** on a machine you own: n8n, PostgreSQL and an
+optional local model, in one `docker-compose.yml`, with backups that are proven by
+a restore rather than assumed.
+
+It is built for one person running their own automations — no team, no client, no
+cloud dependency, and nothing in it that needs a support contract.
+
+## Status at a glance
+
+Honest and short. The full table with the command that proves each line is in
+[`docs/STATUS.md`](docs/STATUS.md).
+
+| | |
+|---|---|
+| **Works now** | `make up` / `make healthz` start and check the stack; `make backup`, `make verify-backup`, `make restore` move the whole instance in and out of one verified archive; `make doctor` refuses unsafe settings before boot |
+| **Partly works** | n8n binds to loopback only — exposing it works, but nothing here terminates TLS; backups land on the same disk unless you copy them elsewhere; images are pinned by tag, not digest |
+| **Not yet** | TLS and a reverse proxy; off-machine replication; point-in-time recovery; GPU passthrough for local models |
+
+The backup and restore claim is not a promise — CI runs the same drill a person
+runs (dump → destroy → restore → compare) on every push, and uploads the archive
+it produced so the result can be inspected.
+
+## Quickstart
+
+```bash
+git clone https://github.com/Hatemshalaby15071979/n8n-production-starter.git
+cd n8n-production-starter
+cp .env.example .env && chmod 600 .env
+
+# fill in POSTGRES_PASSWORD, then generate the encryption key:
+sed -i "s|^N8N_ENCRYPTION_KEY=.*|N8N_ENCRYPTION_KEY=$(openssl rand -hex 32)|" .env
+
+make doctor        # pre-flight: permissions, secrets, config, exposure
+make up            # start n8n + postgres
+make healthz       # liveness + readiness + database
+```
+
+Then open <http://localhost:5678> and **create the owner account immediately** —
+the first account created owns the instance.
+
+First backup, before you have anything worth losing:
+
+```bash
+make backup
+make verify-backup FILE=$(ls -t backups/*.tar.gz | head -1)
+```
+
+## What is in the box
+
+| Path | What it is |
+|---|---|
+| `docker-compose.yml` | n8n + PostgreSQL + optional Ollama, with healthchecks, restart policies, dropped capabilities and an internal-only database network |
+| `.env.example` | Every setting with a plain-language comment; secrets are placeholders |
+| `scripts/` | `backup.sh`, `restore.sh`, `verify-backup.sh`, `doctor.sh`, `healthcheck.sh`, `ollama-pull.sh` |
+| `docs/` | [`WHAT_THIS_DOES.md`](docs/WHAT_THIS_DOES.md) for non-engineers, [`STATUS.md`](docs/STATUS.md), [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`SECURITY.md`](docs/SECURITY.md), [`BACKUP_AND_RESTORE.md`](docs/BACKUP_AND_RESTORE.md), [`OPERATIONS.md`](docs/OPERATIONS.md) |
+| `workflows/` | Two starter n8n workflows (a stalled-execution watch and a backup reminder). Import them by hand; they ship inactive |
+| `tests/` | The compose-guarantee checks, the workflow checks, and the backup/restore round trip |
+| `.github/workflows/ci.yml` | Lint, config guarantees, backup/restore drill, secret scan |
+
+## The guarantees, and why
+
+- **PostgreSQL, not SQLite.** A single file cannot be dumped consistently while it
+  is being written. A real dump format and a real restore tool are worth one more
+  container.
+- **The database has no published port** and sits on an `internal` network. The
+  only thing that reaches it is n8n.
+- **n8n listens on `127.0.0.1`.** Remote access means putting TLS in front of it;
+  `make doctor` refuses to call the setup safe if you expose it without setting
+  `N8N_SECURE_COOKIE=true`.
+- **Backups carry digests.** Every archive holds a `manifest.json` with the
+  SHA-256 of each payload file, plus a digest of the archive itself. `make
+  verify-backup` detects a truncated copy before you find out during a restore.
+- **Telemetry is off.** No diagnostics, no version pings, no template gallery, and
+  nodes cannot read n8n's own environment or files.
+- **Nothing employer-specific.** The example workflows use invented data. There is
+  no SOP text, ticket text or customer record anywhere in this repository.
+
+## How this was built
+
+I am an operations practitioner, not a full-time developer: twenty-eight years on
+contact-centre floors, the last several building governed, local-first tooling for
+operations teams. This repository is my own infrastructure, and the decisions in
+it are mine — the loopback-only exposure default, treating
+`N8N_ENCRYPTION_KEY` as data rather than configuration, proving backups with a
+restore drill in CI, and keeping a status table that names what is not ready.
+
+AI assistants (Claude Code and Codex) helped: drafting the documentation,
+scaffolding the shell scripts, writing the GitHub Actions workflow, and reviewing
+the compose hardening for missing flags. They did not make the design decisions,
+and anything here that cannot be reproduced from a command in this repository
+should be treated as unproven.
+
+[`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) records when this was actually built
+and explains why several of this account's older repositories show a compressed
+commit history.
+
+## Requirements
+
+- Docker Engine with the Compose v2 plugin (`docker compose version`)
+- An x86-64 machine for the default images; ARM works for Postgres and n8n but the
+  local-model path is untested there
+- `openssl`, `curl`, `tar`. `python3` is used by the archive verifier and by CI
+
+## Licence
+
+MIT — see [`LICENSE`](LICENSE).
