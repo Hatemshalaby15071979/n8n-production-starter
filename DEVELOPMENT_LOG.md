@@ -9,9 +9,12 @@ and the story it tells should be the real one.
 |---|---|
 | 2026-11-26, ~00:32 | Repository created empty on GitHub from the web UI. That single placeholder commit is why the repository starts with one commit. |
 | 2026-11-27, ~00:52–00:57 | The stack was written in one working session and committed as five separate commits: compose and hardening, backup and restore scripts, docs, CI workflow, starter workflows. |
-| 2026-11-27, ~01:21 | Pushed to `main` on GitHub (the repository had been created empty, so this was its first history). Repository description and topics set. Release `v0.1.0` cut. |
-| 2026-11-27, ~01:35 | The first CI run came back red. Repaired — see the section below. |
-| 2026-11-27, ~01:33 | The drill ran for real for the first time and found two bugs in the drill itself. Fixed, and run 3 is green: the dump and the restored dump carry the same checksum, and the archive it produced is kept as an artifact. |
+| 2026-11-27, ~01:21 | Pushed to `main` on GitHub (the repository had been created empty, so this was its first history). Repository description set. Release `v0.1.0` cut — but its tag pointed at the commit of the failed first run, and the repository topics did not persist. Both were corrected later the same morning. |
+| 2026-11-27, ~01:29 | The first CI run came back red, and the drill was skipped because lint failed before it. Repaired — see the section below. |
+| 2026-11-27, ~01:32 | With lint passing, the drill ran for real for the first time and found two bugs in the drill itself. Fixed. |
+| 2026-11-27, ~01:33 | Run 3 is green: the dump and the restored dump carry the same checksum, and the archive it produced is kept as an artifact. |
+| 2026-11-27, ~01:34 | Repository topics set, and `v0.1.0` re-cut so its tag points at a commit whose CI run is green. |
+| 2026-11-27, ~01:36 | Brand header added to the README, matching the other repositories in the portfolio. |
 
 ## Why the early repositories look odd
 
