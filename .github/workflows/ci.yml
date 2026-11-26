@@ -1,0 +1,68 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: lint and config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: bash syntax
+        run: |
+          for f in scripts/*.sh tests/*.sh; do bash -n "$f" && echo "ok   $f"; done
+      - name: shellcheck
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq shellcheck
+          shellcheck --severity=error scripts/*.sh tests/*.sh && echo "shellcheck: no errors"
+      - name: compose renders and keeps its guarantees
+        run: |
+          cp .env.example .env
+          chmod 600 .env
+          docker compose config >/dev/null && echo "compose config renders"
+          ./tests/compose-config.sh
+      - name: starter workflows are importable and inactive
+        run: ./tests/workflows.sh
+
+  roundtrip:
+    name: backup and restore round trip
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: run the drill
+        run: ./tests/roundtrip.sh
+      - name: keep a copy of the archive the drill produced
+        if: always()
+        run: cp "$(ls -1t backups/n8n-*.tar.gz 2>/dev/null | head -1)" backup-archive.tar.gz 2>/dev/null || true
+      - name: upload it so the result can be inspected, not trusted
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-archive-${{ github.run_id }}
+          path: backup-archive.tar.gz
+          if-no-files-found: warn
+
+  secret-scan:
+    name: secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
