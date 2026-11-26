@@ -32,7 +32,7 @@ services:
     logging: *default-logging
 
   n8n:
-    image: ${N8N_IMAGE:-n8nio/n8n:latest}
+    image: ${N8N_IMAGE:-n8nio/n8n:2.50.2}
     container_name: n8n
     restart: unless-stopped
     depends_on:
@@ -85,7 +85,7 @@ services:
     logging: *default-logging
 
   ollama:
-    image: ${OLLAMA_IMAGE:-ollama/ollama:latest}
+    image: ${OLLAMA_IMAGE:-ollama/ollama:0.40.18}
     container_name: n8n-ollama
     profiles: ["ollama"]
     restart: unless-stopped
