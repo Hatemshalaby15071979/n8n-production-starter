@@ -11,6 +11,7 @@ and the story it tells should be the real one.
 | 2026-11-27, ~00:52–00:57 | The stack was written in one working session and committed as five separate commits: compose and hardening, backup and restore scripts, docs, CI workflow, starter workflows. |
 | 2026-11-27, ~01:21 | Pushed to `main` on GitHub (the repository had been created empty, so this was its first history). Repository description and topics set. Release `v0.1.0` cut. |
 | 2026-11-27, ~01:35 | The first CI run came back red. Repaired — see the section below. |
+| 2026-11-27, ~01:33 | The drill ran for real for the first time and found two bugs in the drill itself. Fixed, and run 3 is green: the dump and the restored dump carry the same checksum, and the archive it produced is kept as an artifact. |
 
 ## Why the early repositories look odd
 
@@ -59,6 +60,18 @@ embarrassing failures were in my checks rather than in the stack:
 - **The actions were running on a deprecated runtime.** `checkout` moved from v4
   to v7 and `upload-artifact` from v4 to v7, which clears the Node 20
   deprecation warning GitHub raised on the run.
+
+- **The drill was broken in two ways, and nobody had noticed because it never
+  ran.** It was skipped on the first run (the lint job failed before it), so its
+  first real execution was also its first bug report: the readiness check
+  accepted the temporary Postgres server that the image runs while it
+  initialises and then shuts down, so the script printed `ready after 2s` and
+  failed on the very next line; and `restore.sh` ended with an unconditional
+  `compose start n8n`, which is an error when the stack was started with
+  postgres alone. The drill now waits for the container's own healthcheck and
+  then requires `pg_isready` to answer, and only restarts n8n if that container
+  exists. Run 3 passes in 33 seconds with the checksum before and after the
+  destroy identical.
 
 ## How this repository was built
 
