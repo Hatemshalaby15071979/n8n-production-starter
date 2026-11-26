@@ -15,6 +15,7 @@ and the story it tells should be the real one.
 | 2026-11-27, ~01:33 | Run 3 is green: the dump and the restored dump carry the same checksum, and the archive it produced is kept as an artifact. |
 | 2026-11-27, ~01:34 | Repository topics set, and `v0.1.0` re-cut so its tag points at a commit whose CI run is green. |
 | 2026-11-27, ~01:36 | Brand header added to the README, matching the other repositories in the portfolio. |
+| 2026-11-27, ~01:40 | A later run failed on a transient `504` from the gitleaks release host, which left the binary missing. The download is now retried and checked against a pinned SHA-256. |
 
 ## Why the early repositories look odd
 
@@ -75,6 +76,18 @@ embarrassing failures were in my checks rather than in the stack:
   then requires `pg_isready` to answer, and only restarts n8n if that container
   exists. Run 3 passes in 33 seconds with the checksum before and after the
   destroy identical.
+
+## What later runs found
+
+- **A `504` from the release host failed the secret scan.** The install step
+  fetched the gitleaks tarball with no retry, GitHub's release download host
+  answered `504`, and the following step died with `./gitleaks: No such file or
+  directory` (exit 127) — a network blip reported as a build failure, with no
+  scan performed either way. The download now retries, and the tarball is
+  checked against a SHA-256 pinned in the workflow and taken from the release's
+  own checksums file. A retry alone would have hidden the outage; the hash is
+  what makes the step mean something, because a download that is not verified
+  is not evidence that the tool that ran was gitleaks.
 
 ## How this repository was built
 
