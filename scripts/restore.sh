@@ -38,7 +38,15 @@ if [[ "$DB_ONLY" -eq 0 && -f "$WORK/n8n-data.tar.gz" ]]; then
   else
     docker compose -f "$REPO_ROOT/docker-compose.yml" stop n8n >/dev/null 2>&1 || true
     volume_write "${N8N_VOLUME:-n8n-production-starter_n8n-data}" "$WORK/n8n-data.tar.gz"
-    docker compose -f "$REPO_ROOT/docker-compose.yml" start n8n
+    # Bring n8n back only if this stack actually has that container: in the CI
+    # drill the stack is started with postgres alone, and "compose start" on a
+    # service that was never created is an error rather than a no-op.
+    if [[ -n "$(docker compose -f "$REPO_ROOT/docker-compose.yml" ps -a --quiet n8n 2>/dev/null)" ]]; then
+      docker compose -f "$REPO_ROOT/docker-compose.yml" start n8n >/dev/null 2>&1 || true
+      log "n8n restarted to pick up the restored volume"
+    else
+      log "no n8n container in this stack — volume restored, nothing to restart"
+    fi
   fi
 fi
 
