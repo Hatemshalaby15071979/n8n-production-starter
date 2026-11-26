@@ -8,7 +8,9 @@ and the story it tells should be the real one.
 | Date (Africa/Cairo) | What was done |
 |---|---|
 | 2026-11-26, ~00:32 | Repository created empty on GitHub from the web UI. That single placeholder commit is why the repository starts with one commit. |
-| 2026-11-27, ~01:00–02:30 | The stack in this repository was written in one working session: compose file and hardening, backup/restore scripts, docs, CI workflow, starter workflows. |
+| 2026-11-27, ~00:52–00:57 | The stack was written in one working session and committed as five separate commits: compose and hardening, backup and restore scripts, docs, CI workflow, starter workflows. |
+| 2026-11-27, ~01:21 | Pushed to `main` on GitHub (the repository had been created empty, so this was its first history). Repository description and topics set. Release `v0.1.0` cut. |
+| 2026-11-27, ~01:35 | The first CI run came back red. Repaired — see the section below. |
 
 ## Why the early repositories look odd
 
@@ -26,6 +28,37 @@ Two rules follow, and they apply from now on:
 
 Where an earlier repository's timeline cannot be reconstructed from real
 history, this file records what is known instead of inventing dates.
+
+## What the first CI run found
+
+The first run on `main` failed, and the honest summary is that the more
+embarrassing failures were in my checks rather than in the stack:
+
+- **Two compose assertions could never have passed.** `tests/compose-config.sh`
+  grepped the rendered config for `127.0.0.1:5678:5678` and for
+  `cap_drop:(\s*\n\s*-)?\s*ALL`. Compose renders a port as a
+  `host_ip`/`target`/`published` block and a capability list as its own block,
+  and a line-based grep cannot match across lines or against a form that is
+  never produced. The compose file was correct throughout; the check was wrong,
+  which is worse, because a check that cannot pass is a check nobody trusts.
+  The guarantees are now 19 assertions parsed out of the rendered config
+  (`tests/compose-guarantees.py`), and every one of them was re-run against a
+  deliberately broken stack — loopback changed to `0.0.0.0`, `cap_drop` removed,
+  a port added to Postgres, an image moved to `latest` — to prove each assertion
+  fails when its property is gone.
+- **The secret scan never ran.** `gitleaks-action` derives its commit range from
+  the push event, and on a first push that range became `0845fac^..875cdcb`.
+  `^` on a commit that has no parent is invalid, git fails, and gitleaks reports
+  it as `stderr is not empty` and exits non-zero — a failure that looks like a
+  finding and was not. The scan now installs a pinned gitleaks (8.30.1) and
+  scans every commit plus the working tree, keeping its reports as artefacts.
+- **Two images floated on `latest`.** n8n and ollama defaulted to `:latest`
+  while the README badge claimed images were tag-pinned. They are pinned to
+  n8n 2.50.2 and ollama 0.40.18, both taken from the publisher's published tag
+  list, with `.env` still able to override them.
+- **The actions were running on a deprecated runtime.** `checkout` moved from v4
+  to v7 and `upload-artifact` from v4 to v7, which clears the Node 20
+  deprecation warning GitHub raised on the run.
 
 ## How this repository was built
 

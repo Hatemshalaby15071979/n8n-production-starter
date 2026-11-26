@@ -6,6 +6,7 @@
 ![licence](https://img.shields.io/badge/licence-MIT-blue)
 ![runs on](https://img.shields.io/badge/runs%20on-one%20machine-informational)
 ![images](https://img.shields.io/badge/images-tag%20pinned%2C%20not%20digest%20pinned-yellow)
+[![release](https://img.shields.io/github/v/release/Hatemshalaby15071979/n8n-production-starter?include_prereleases&label=release&color=blue)](https://github.com/Hatemshalaby15071979/n8n-production-starter/releases)
 
 *An independent project by Hatem Shalaby, an independent developer.*
 
@@ -62,13 +63,13 @@ make verify-backup FILE=$(ls -t backups/*.tar.gz | head -1)
 
 | Path | What it is |
 |---|---|
-| `docker-compose.yml` | n8n + PostgreSQL + optional Ollama, with healthchecks, restart policies, dropped capabilities and an internal-only database network |
+| `docker-compose.yml` | n8n + PostgreSQL + optional Ollama, with healthchecks, restart policies, dropped capabilities and an internal-only database network; images pinned in `.env.example` to n8n 2.50.2, postgres 16-alpine and ollama 0.40.18 |
 | `.env.example` | Every setting with a plain-language comment; secrets are placeholders |
 | `scripts/` | `backup.sh`, `restore.sh`, `verify-backup.sh`, `doctor.sh`, `healthcheck.sh`, `ollama-pull.sh` |
 | `docs/` | [`WHAT_THIS_DOES.md`](docs/WHAT_THIS_DOES.md) for non-engineers, [`STATUS.md`](docs/STATUS.md), [`ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`SECURITY.md`](docs/SECURITY.md), [`BACKUP_AND_RESTORE.md`](docs/BACKUP_AND_RESTORE.md), [`OPERATIONS.md`](docs/OPERATIONS.md) |
 | `workflows/` | Two starter n8n workflows (a stalled-execution watch and a backup reminder). Import them by hand; they ship inactive |
-| `tests/` | The compose-guarantee checks, the workflow checks, and the backup/restore round trip |
-| `.github/workflows/ci.yml` | Lint, config guarantees, backup/restore drill, secret scan |
+| `tests/` | `compose-config.sh` with `compose-guarantees.py` — 19 assertions parsed out of the rendered config, not grepped — the workflow checks, and the backup/restore round trip |
+| `.github/workflows/ci.yml` | Lint, the 19 compose guarantees, the backup/restore drill, and a full-history secret scan |
 
 ## The guarantees, and why
 
@@ -77,8 +78,10 @@ make verify-backup FILE=$(ls -t backups/*.tar.gz | head -1)
   container.
 - **The database has no published port** and sits on an `internal` network. The
   only thing that reaches it is n8n.
-- **n8n listens on `127.0.0.1`.** Remote access means putting TLS in front of it;
-  `make doctor` refuses to call the setup safe if you expose it without setting
+- **n8n is published on the host's loopback address only.** Inside the container
+  it listens on every interface, and the only way in is the `127.0.0.1:5678`
+  mapping. Remote access means putting TLS in front of it; `make doctor` refuses
+  to call the setup safe if you expose it without setting
   `N8N_SECURE_COOKIE=true`.
 - **Backups carry digests.** Every archive holds a `manifest.json` with the
   SHA-256 of each payload file, plus a digest of the archive itself. `make
@@ -106,6 +109,17 @@ should be treated as unproven.
 [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) records when this was actually built
 and explains why several of this account's older repositories show a compressed
 commit history.
+
+## Releases
+
+| Version | What it is | Notes |
+|---|---|---|
+| [`v0.1.0`](https://github.com/Hatemshalaby15071979/n8n-production-starter/releases/tag/v0.1.0) | First release: the stack, the scripts, the docs and the CI drill | A pre-release on purpose — [`docs/STATUS.md`](docs/STATUS.md) lists what is not ready |
+
+A release is tagged from `main` once CI is green, and its notes say what the
+release does not claim. There is no separate changelog file: the release notes
+are the changelog, and [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) carries the
+timeline and the mistakes.
 
 ## Requirements
 

@@ -16,7 +16,7 @@ not a hardened multi-tenant platform and does not claim to be.
 | No telemetry, no version pings, no template gallery | `N8N_DIAGNOSTICS_ENABLED`, `N8N_VERSION_NOTIFICATIONS_ENABLED`, `N8N_TEMPLATES_ENABLED`, `N8N_PERSONALIZATION_ENABLED` all `false` |
 | Execution history bounded | `EXECUTIONS_DATA_PRUNE=true` with `EXECUTIONS_DATA_MAX_AGE` |
 | Log rotation | json-file driver capped at 10 MB × 3 per container |
-| Secrets not in git | `.gitignore` excludes `.env`; CI runs a secret scan |
+| Secrets not in git | `.gitignore` excludes `.env`; CI scans every commit and the working tree with gitleaks 8.30.1 |
 | Unsafe settings caught before boot | `make doctor` |
 
 ## What is deliberately not here
