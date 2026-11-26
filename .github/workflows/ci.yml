@@ -22,6 +22,9 @@ jobs:
       - name: bash syntax
         run: |
           for f in scripts/*.sh tests/*.sh; do bash -n "$f" && echo "ok   $f"; done
+      - name: python syntax
+        run: |
+          python3 -c "import pathlib; [compile(p.read_text(), str(p), 'exec') for p in sorted(pathlib.Path('tests').glob('*.py'))]; print('python: compiles')"
       - name: shellcheck
         run: |
           sudo apt-get update -qq
@@ -58,11 +61,32 @@ jobs:
   secret-scan:
     name: secret scan
     runs-on: ubuntu-latest
+    env:
+      GITLEAKS_VERSION: 8.30.1
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: gitleaks
-        uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The gitleaks CLI is used instead of gitleaks-action on purpose. The
+      # action derives its commit range from the push event, and on a first
+      # push that range becomes "<root-commit>^..HEAD"; git rejects the "^" on
+      # a commit with no parent, gitleaks reports "stderr is not empty", and
+      # the scan never happens. Scanning every commit removes the arithmetic.
+      - name: install gitleaks
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" -o gitleaks.tar.gz
+          tar -xzf gitleaks.tar.gz gitleaks
+          test "$(./gitleaks version)" = "${GITLEAKS_VERSION}" || { echo "gitleaks version mismatch"; exit 1; }
+          echo "gitleaks ${GITLEAKS_VERSION} ready"
+      - name: scan every commit in the history
+        run: ./gitleaks detect --source . --redact -v --exit-code=2 --report-format=sarif --report-path=gitleaks-history.sarif --log-opts="--all"
+      - name: scan the working tree
+        if: always()
+        run: ./gitleaks detect --source . --no-git --redact -v --exit-code=2 --report-format=sarif --report-path=gitleaks-worktree.sarif
+      - name: keep the reports so a reader can inspect them
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-reports-${{ github.run_id }}
+          path: "*.sarif"
+          if-no-files-found: warn
