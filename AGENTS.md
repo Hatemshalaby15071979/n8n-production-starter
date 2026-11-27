@@ -28,3 +28,21 @@ assistants helping on documentation, script scaffolding and review.
 | `workflows/` | Starter n8n workflows (imported, never auto-activated) |
 | `tests/` | Backup/restore round-trip test used by CI |
 | `.github/workflows/ci.yml` | Shell lint, compose validation, JSON checks, round-trip test |
+
+## Ledger (sign-in / sign-out)
+
+## [2026-11-27 05:24 EET] — sami (OpenMausBot), owner-authorised governance landing
+
+STATUS: SIGN-IN (work in progress)
+
+Task: Bring this repository onto the portfolio governance standard, as the owner approved in chat on 2026-11-27 ("bring the remaining eleven onto the same governance standard"). Add the missing `CONSTITUTION.md`, `GOVERNANCE.md`, `CHANGELOG.md` and root `SECURITY.md`; move the dated development timeline out of the root; land the shared root-document gate and wire it into CI.
+
+Touched: Will add `CHANGELOG.md`, `CONSTITUTION.md`, `GOVERNANCE.md`, `SECURITY.md`, `scripts/check_root_docs.py`; move `DEVELOPMENT_LOG.md` to `docs/archive/` and repoint its references in `README.md`; correct the README sentence that said this repository has no changelog file; add one job to `.github/workflows/ci.yml`. Nothing is deleted.
+
+Why: The working notes in this file were already unusually disciplined, but the repository had no portfolio constitution, no written policy for the root, no changelog and no root security policy — and its README asserted a deliberate absence of the changelog. That assertion appeared to be documentation drift rather than an owner decision (the same README says AI assistants drafted the documentation), so the file was added and the sentence corrected rather than left contradicting the tree.
+
+Verification: Planned — `python3 scripts/check_root_docs.py` and `--self-test`, then the existing lint, round-trip and secret-scan jobs, then the GitHub Actions run on the landing commit.
+
+Left undone: Nothing at sign-in.
+
+Sensitive: `git push origin main` (owner's instruction in chat, 2026-11-27). No force push, no history rewrite, no secrets.
