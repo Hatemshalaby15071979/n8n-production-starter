@@ -108,7 +108,7 @@ the compose hardening for missing flags. They did not make the design decisions,
 and anything here that cannot be reproduced from a command in this repository
 should be treated as unproven.
 
-[`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) records when this was actually built
+[`docs/archive/DEVELOPMENT_LOG.md`](docs/archive/DEVELOPMENT_LOG.md) records when this was actually built
 and explains why several of this account's older repositories show a compressed
 commit history.
 
@@ -119,9 +119,9 @@ commit history.
 | [`v0.1.0`](https://github.com/Hatemshalaby15071979/n8n-production-starter/releases/tag/v0.1.0) | First release: the stack, the scripts, the docs and the CI drill | A pre-release on purpose — [`docs/STATUS.md`](docs/STATUS.md) lists what is not ready |
 
 A release is tagged from `main` once CI is green, and its notes say what the
-release does not claim. There is no separate changelog file: the release notes
-are the changelog, and [`DEVELOPMENT_LOG.md`](DEVELOPMENT_LOG.md) carries the
-timeline and the mistakes.
+release does not claim. `CHANGELOG.md` is the changelog; the release notes keep
+their own account of what each release does not claim, and
+[`docs/archive/DEVELOPMENT_LOG.md`](docs/archive/DEVELOPMENT_LOG.md) carries the timeline and the mistakes.
 
 ## Requirements
 
