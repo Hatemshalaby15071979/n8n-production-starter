@@ -62,3 +62,21 @@ Verification: `scripts/check_root_docs.py` → "OK — n8n-production-starter/ h
 Left undone: the compose-render and round-trip steps of the lint and roundtrip jobs need Docker, which this workspace does not have, so they were not re-run here — they run in CI. The secret scan will now see the new documents for the first time; they contain no credentials, and CI is the record. CI on `426d54b` and the sign-out commit is the record of the same steps on a clean runner.
 
 Sensitive: `git push origin main` (owner's instruction in chat, 2026-11-27). No force push, no history rewrite, no secrets.
+
+## [2026-12-09 00:35 EET] — Seaglass Alpha Free
+STATUS: PHASE-END (safe canonical masthead alignment; session may continue)
+
+Task: Workspace-wide shared README/logo/brand alignment; insert `*by Helix Solutions*`
+under README title; preserve canonical logo; no other project-specific invariant touched.
+Touched: `README.md`; `AGENTS.md`. Canonical logo already present + unchanged. No house-
+section rewriting. No secrets. Applied in clean temporary remote-default clone
+`/tmp/opencode/workspace-sync-all/n8n-production-starter`, branch `sync-check`; pushed
+`HEAD:main`, not force. Original `*An independent project by Hatem Shalaby...*` retained;
+this adds Helix Solutions masthead branding, not a claim employer/client.
+Why: canonical `Repos_Readmes/governance-canonical/README-STYLE.md`; one logo; `by Helix
+Solutions`; matching house style. Remaining P3 section conflicts parked in workspace
+`agents.md`.
+Verification: `python3 scripts/check_root_docs.py`; `--self-test`; `git diff --check`;
+inspect diff; readme-sync verify; `git rev-parse HEAD origin/main`. Hosted CI verified for
+prior remote matching, not assumed for this commit; result recorded in workspace agents if
+obtained. No production claim.

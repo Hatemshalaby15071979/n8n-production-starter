@@ -4,6 +4,8 @@
 
 # n8n Production Starter
 
+*by Helix Solutions*
+
 [![ci](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/ci.yml)
 ![licence](https://img.shields.io/badge/licence-MIT-blue)
 ![runs on](https://img.shields.io/badge/runs%20on-one%20machine-informational)
