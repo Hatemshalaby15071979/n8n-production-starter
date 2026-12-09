@@ -5,20 +5,6 @@
 # n8n Production Starter
 
 
-<!-- badges:start -->
-
-[![CI](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/.github/workflows/ci.yml/badge.svg)](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions)
-![licence](https://img.shields.io/badge/licence-MIT-blue)
-[![last commit](https://img.shields.io/github/last-commit/Hatemshalaby15071979/n8n-production-starter)](https://github.com/Hatemshalaby15071979/n8n-production-starter/commits/main)
-![status](https://img.shields.io/badge/ci-success-brightgreen?label=success%20(2026-12-09))
-
-*Measured 2026-12-10 — CI **success**; head `ed01918` (2026-12-09); Shell.*
-
-<!-- No static test or coverage count is shown here: a frozen
-     number decays silently. Run the suite for a current figure;
-     the CI badge above is the live status. -->
-<!-- badges:end -->
-
 *by Helix Solutions*
 
 [![ci](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/ci.yml)
@@ -37,6 +23,21 @@ a restore rather than assumed.
 
 It is built for one person running their own automations — no team, no client, no
 cloud dependency, and nothing in it that needs a support contract.
+
+
+<!-- badges:start -->
+
+[![CI](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions/workflows/ci.yml/badge.svg)](https://github.com/Hatemshalaby15071979/n8n-production-starter/actions)
+![licence](https://img.shields.io/badge/licence-MIT-blue)
+[![last commit](https://img.shields.io/github/last-commit/Hatemshalaby15071979/n8n-production-starter)](https://github.com/Hatemshalaby15071979/n8n-production-starter/commits/main)
+![status](https://img.shields.io/badge/ci-success-brightgreen?label=success%20(2026-12-09))
+
+*Measured 2026-12-10 — CI **success**; head `ed01918` (2026-12-09); Shell.*
+
+<!-- No static test or coverage count is shown here: a frozen
+     number decays silently. Run the suite for a current figure;
+     the CI badge above is the live status. -->
+<!-- badges:end -->
 
 ## Status at a glance
 
