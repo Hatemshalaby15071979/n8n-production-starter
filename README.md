@@ -40,6 +40,17 @@ cloud dependency, and nothing in it that needs a support contract.
      the CI badge above is the live status. -->
 <!-- badges:end -->
 
+## What this is and why it's here
+
+A hardened, self-hosted n8n + PostgreSQL stack for your own machine, with a
+backup and restore path that is proven, not assumed — CI runs the same
+dump → destroy → restore → compare drill a person runs, on every push.
+
+It starts from the operations layer, because that is where self-hosted
+automation usually fails later: secrets, exposure, backup verification and
+clean restores. Each one here is a command you can run yourself and watch
+pass or fail — `make doctor`, `make healthz`, `make verify-backup`.
+
 ## Status at a glance
 
 Honest and short. The full table with the command that proves each line is in
